@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The mixed moments of the inversion number and the major index on words are polynomials"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  M. Thiel observed that the mixed factorial moments of the inversion number and the major index of random words with
+  given numbers of letters seem to be polynomials in these numbers. This repository has a paper that proves this, with
+  the bound 3(r+s)/2 for the degree of the moment of order (r,s), and two programs that check the statements. Not peer
+  reviewed. The programs are under the MIT License. The paper and the text are under the Creative Commons Attribution
+  4.0 International License (CC BY 4.0).
+keywords:
+  - inversion number
+  - major index
+  - words
+  - mixed moments
+  - quasisymmetric functions

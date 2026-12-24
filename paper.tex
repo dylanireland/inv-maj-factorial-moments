@@ -1,0 +1,484 @@
+% The mixed moments of the inversion number and the major index on words are polynomials. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The mixed moments of the inversion number and the major index on words are polynomials}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\maj}{\operatorname{maj}}
+\newcommand{\FM}{\mathit{FM}}
+\newcommand{\ff}[2]{#1^{\underline{#2}}}
+\newcommand{\ee}{\mathbf e}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Mixed moments of inv and maj on words]{The mixed moments of the inversion number and the major index on words are polynomials}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05A05, 05A15, 60C05, 05E05}
+\keywords{inversion number, major index, words, multiset permutations, mixed moments, quasisymmetric functions}
+
+\begin{document}
+
+\begin{abstract}
+Take a random word in which the letter $k$ occurs exactly $a_k$ times, $k=1,\dots,d$. Thiel proved in 2016 that its inversion
+number and its major index are asymptotically jointly normal. The proof shows that their mixed factorial moments, for words with a
+given last letter, are rational functions of $a_1,\dots,a_d$, and Thiel reported that computer experiments suggest that they are
+polynomials. We prove this. The moment of order $(r,s)$ is a polynomial of degree at most $3(r+s)/2$, and this bound is attained if
+$r+s$ is even and $d\ge2$. The proof is an induction on $r+s$ with the recurrence that comes from deleting the last letter. We use the
+same center for all words, whatever their last letter is. Then the part of the recurrence with the lower moments vanishes on the hyperplane
+$a_1+\dots+a_d=0$ and can be divided by $a_1+\dots+a_d$. What remains is to invert a linear operator on polynomials that is triangular
+with respect to the degree. The terms of highest degree are moments of a normal distribution, which gives another proof of Thiel's
+theorem. Without a condition on the last letter, the moments for all $d$ are given by one quasisymmetric function. For example, the covariance of the
+two statistics is $\frac1{12}\sum_{j<k}a_ja_k(a_k-a_j+3)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Words}
+
+The \emph{inversion number} and the \emph{major index} of a word $w=w_1w_2\cdots w_N$ with letters in $\{1,\dots,d\}$ are
+\[
+  \inv(w)=\bigl|\{(x,y):1\le x<y\le N,\ w_x>w_y\}\bigr|\qquad\text{and}\qquad\maj(w)=\sum_{x<N,\;w_x>w_{x+1}}x .
+\]
+For a vector $a=(a_1,\dots,a_d)$ of nonnegative integers let $S(a)$ be the set of the words in which every letter $k$ occurs exactly
+$a_k$ times. Their length is $N=a_1+\dots+a_d$. If $a_i\ge1$, let $S(a,i)$ be the set of the words in $S(a)$ whose last letter is $i$.
+We take a word at random from one of these sets, and all its words have the same probability. Table~\ref{tab:words} shows an example.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{last letter $1$} & \multicolumn{3}{c}{last letter $2$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$w$ & $1221$ & $2121$ & $2211$ & $1122$ & $1212$ & $2112$\\
+\midrule
+$\inv(w)$ & $2$ & $3$ & $4$ & $0$ & $1$ & $2$\\
+$\maj(w)$ & $3$ & $4$ & $2$ & $0$ & $2$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{The six words with two letters $1$ and two letters $2$.}
+\label{tab:words}
+\end{table}
+
+The two statistics have the same distribution on $S(a)$, as MacMahon \cite{MacMahon} proved, and by a theorem of Foata \cite{Foata} also on
+every set $S(a,i)$. Their mean on $S(a)$ and their mean on $S(a,i)$ are
+\begin{equation}\label{eq:means}
+  \mu(a)=\frac12\sum_{j<k}a_ja_k\qquad\text{and}\qquad\mu_i(a)=\mu(a-\ee_i)+\sum_{k>i}a_k,
+\end{equation}
+where $\ee_i$ is the $i$-th unit vector: the last letter $i$ forms an inversion with every greater letter. In Table~\ref{tab:words} these
+means are $\mu=2$, $\mu_1=3$ and $\mu_2=1$.
+
+\subsection{The question}
+
+For permutations, that is, for $a=(1,\dots,1)$, Baxter and Zeilberger \cite{BZ} proved that $\inv$ and $\maj$ are asymptotically
+independent and jointly normal. Thiel \cite{Thiel} found the limit for words. If $a=tm$ with a fixed vector $m$ and $t\to\infty$, then the
+two statistics, after the usual normalization, converge to a pair of normal variables whose correlation is in general not $0$. Both proofs
+study the mixed factorial moments
+\begin{equation}\label{eq:FM}
+  \FM(a,i,r,s)=\EE\Bigl(\ff{(\inv-\mu_i(a))}{r}\,\ff{(\maj-\mu_i(a))}{s}\Bigr)
+\end{equation}
+of a random word in $S(a,i)$, where $\ff xr=x(x-1)\cdots(x-r+1)$. From Table~\ref{tab:words} we find $\FM((2,2),1,1,1)=-1/3$ and
+$\FM((2,2),2,1,1)=1/3$.
+
+For permutations of $n$ letters these moments are polynomials in $n$ and $i$ \cite{BZ}. If $r=0$ or $s=0$, then they are polynomials in
+$a_1,\dots,a_d$ because of the product formula for the generating function of one statistic, see \cite{CJZ}. In general Thiel proved that
+$\FM(a,i,r,s)$ is a rational function of $a_1,\dots,a_d$ with the denominator $(N-1)(N-2)\cdots(N-4(r+s))$ \cite[Lemma 1]{Thiel}. After
+this lemma we read that
+\begin{quote}
+computational experiments suggest that the $\FM(a,i,r,s)$ are even polynomials in $a_1,\dots,a_d$,
+\end{quote}
+and that Thiel was unable to prove this. We have not found a proof in the literature.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:main}
+Let $d\ge1$, $1\le i\le d$ and $r,s\ge0$.
+\begin{enumerate}
+\item[(a)] There is a polynomial in $\QQ[a_1,\dots,a_d]$ of degree at most $3(r+s)/2$ whose value is $\FM(a,i,r,s)$ for all vectors $a$ of
+nonnegative integers with $a_i\ge1$.
+\item[(b)] There is a polynomial in $\QQ[a_1,\dots,a_d]$ of degree at most $3(r+s)/2$ whose value, for all vectors $a$ of nonnegative
+integers, is the mean of $\ff{(\inv-\mu(a))}{r}\,\ff{(\maj-\mu(a))}{s}$ on $S(a)$.
+\end{enumerate}
+Both statements remain true if the falling factorials are replaced by the powers $(\inv-\mu_i(a))^r(\maj-\mu_i(a))^s$ and
+$(\inv-\mu(a))^r(\maj-\mu(a))^s$. If $r+s$ is even and $d\ge2$, then all these polynomials have the degree $3(r+s)/2$.
+\end{theorem}
+
+The polynomials in (b) for different numbers $d$ of letters belong together.
+
+\begin{proposition}\label{prop:quasi}
+For all $r,s\ge0$ there are rational numbers $c_\alpha$, one for every finite sequence $\alpha=(\alpha_1,\dots,\alpha_l)$ of positive
+integers with $\alpha_1+\dots+\alpha_l\le3(r+s)/2$, such that for all $d$ and all $a=(a_1,\dots,a_d)$ the mean on $S(a)$ is
+\begin{equation}\label{eq:quasi}
+  \EE\bigl((\inv-\mu(a))^r(\maj-\mu(a))^s\bigr)=\sum_\alpha c_\alpha\sum_{1\le k_1<\dots<k_l\le d}a_{k_1}^{\alpha_1}a_{k_2}^{\alpha_2}\cdots
+  a_{k_l}^{\alpha_l}.
+\end{equation}
+\end{proposition}
+
+The inner sums are the monomial quasisymmetric functions of Gessel \cite{Gessel}. Two examples are
+\begin{equation}\label{eq:cov}
+\begin{aligned}
+  \EE\bigl((\inv-\mu(a))(\maj-\mu(a))\bigr)&=\frac1{12}\sum_{j<k}a_ja_k(a_k-a_j+3),\\
+  \EE\bigl((\inv-\mu(a))(\maj-\mu(a))^2\bigr)&=-\frac16\sum_{j<k}a_j(a_j-1)a_k .
+\end{aligned}
+\end{equation}
+For permutations of $n$ letters every inner sum in \eqref{eq:quasi} is a binomial coefficient $\binom nl$ with $l\le3(r+s)/2$. So the
+moments are polynomials in $n$ of degree at most $3(r+s)/2$, in agreement with \cite{BZ}, and the first formula in \eqref{eq:cov} becomes
+the covariance $n(n-1)/8$ that is given there.
+
+Table~\ref{tab:two} shows all moments with $2\le r+s\le4$ for words with two letters. The entry for $(2,0)$ is the variance of the
+statistic of Mann and Whitney \cite{MW}. For words with a given last letter we get for instance
+\begin{equation}\label{eq:last}
+  \FM((a,b),1,1,1)=\tfrac1{12}(a-1)b(b-a-2),\qquad\FM((a,b),2,1,1)=\tfrac1{12}a(b-1)(b-a+2).
+\end{equation}
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{cl}
+\toprule
+$(r,s)$ & mean of $(\inv-\mu)^r(\maj-\mu)^s$\\
+\midrule
+$(2,0)$, $(0,2)$ & $\frac1{12}ab(a+b+1)$\\
+$(1,1)$ & $\frac1{12}ab(b-a+3)$\\
+\midrule
+$(3,0)$, $(0,3)$ & $0$\\
+$(2,1)$ & $-\frac1{12}ab(a-1)(b+1)$\\
+$(1,2)$ & $-\frac16ab(a-1)$\\
+\midrule
+$(4,0)$, $(0,4)$ & $\frac1{240}ab(a+b+1)\bigl(5ab(a+b)-2(a^2+b^2)+3ab-2(a+b)\bigr)$\\
+$(3,1)$ & $\frac1{240}ab\bigl(5ab^3-5a^3b+2a^3+18a^2b+12ab^2-2b^3-15ab-10a+10b\bigr)$\\
+$(2,2)$ & $\frac1{720}ab\bigl(15a^3b-10a^2b^2+15ab^3-6a^3-30a^2b+90ab^2-6b^3$\\
+ & $\qquad\quad{}+76a^2-15ab-44b^2-186a+54b+92\bigr)$\\
+$(1,3)$ & $\frac1{240}ab\bigl(5ab^3-5a^3b+2a^3+6a^2b+24ab^2-2b^3$\\
+ & $\qquad\quad{}+12a^2+45ab-12b^2-82a-38b+60\bigr)$\\
+\bottomrule
+\end{tabular}
+\caption{Moments of the words with $a$ letters $1$ and $b$ letters $2$, where $\mu=ab/2$.}
+\label{tab:two}
+\end{table}
+
+\subsection{The idea of the proof}
+
+If we delete the last letter of a word, the changes of both statistics are easy to describe. This gives a recurrence for the moments,
+which is also the starting point of \cite{BZ} and \cite{Thiel}. It contains the factor $1/N$, and this is where denominators can come from.
+We center all words in $S(a)$ at $\mu(a)$, although for the words in $S(a,i)$ the mean is $\mu_i(a)$. With this choice the coefficients of the
+recurrence do not depend on the last but one letter as soon as $N=0$, see \eqref{eq:key}. It follows that a polynomial that has to be divided by
+$N$ is $0$ on the hyperplane $N=0$, and so the quotient is a polynomial.
+
+\section{A common center}\label{sec:centre}
+
+We fix $d$ and use the linear polynomials
+\[
+  N=\sum_ka_k,\qquad L_i=\sum_{k<i}a_k,\qquad R_i=\sum_{k>i}a_k,\qquad D_i=\tfrac12(R_i-L_i)
+\]
+in the variables $a_1,\dots,a_d$. Since $\mu(a)-\mu(a-\ee_i)=\frac12(N-a_i)=\frac12(L_i+R_i)$, the formulas \eqref{eq:means} give
+\begin{equation}\label{eq:shift}
+  \mu_i(a)=\mu(a)+D_i(a).
+\end{equation}
+For $a_i\ge1$ let $M_i^{r,s}(a)$ be the mean of $\ff{(\inv-\mu(a))}{r}\,\ff{(\maj-\mu(a))}{s}$ on $S(a,i)$. By \eqref{eq:shift} and the identity
+$\ff{(x+y)}{r}=\sum_k\binom rk\ff xk\,\ff y{r-k}$ of Vandermonde we have
+\begin{equation}\label{eq:FMM}
+  \FM(a,i,r,s)=\sum_{k=0}^r\sum_{l=0}^s\binom rk\binom sl\,\ff{(-D_i(a))}{r-k}\,\ff{(-D_i(a))}{s-l}\,M_i^{k,l}(a).
+\end{equation}
+So it is enough to study the $M_i^{r,s}$. We put them into the power series
+\[
+  G_i(a)=\sum_{r,s\ge0}M_i^{r,s}(a)\frac{P^rQ^s}{r!\,s!}=\EE\bigl((1+P)^{\inv-\mu(a)}(1+Q)^{\maj-\mu(a)}\bigr)\qquad\text{on }S(a,i).
+\]
+
+Let $N\ge1$. Every word in $S(a+\ee_i,i)$ is a word $w\in S(a)$ followed by the letter $i$. If $j$ is the last letter of $w$, then
+$\inv(wi)=\inv(w)+R_i(a)$, and $\maj(wi)$ is $\maj(w)+N$ if $j>i$ and $\maj(w)$ otherwise. The center changes by
+$\mu(a+\ee_i)-\mu(a)=\frac12(N-a_i)$. The last letter of a random word in $S(a)$ is $j$ with probability $a_j/N$, and if it is $j$, then the word
+is a random word in $S(a,j)$. Hence
+\begin{equation}\label{eq:rec}
+  N\,G_i(a+\ee_i)=\sum_{j=1}^da_jW_{ij}(a)G_j(a),\qquad W_{ij}(a)=(1+P)^{D_i(a)}(1+Q)^{B_{ij}(a)},
+\end{equation}
+where the terms with $a_j=0$ are $0$, $D_i=R_i-\frac12(N-a_i)$ as above, and
+\begin{equation}\label{eq:B}
+  B_{ij}=\begin{cases}N-\frac12(N-a_i)&\text{if }j>i,\\-\frac12(N-a_i)&\text{if }j\le i.\end{cases}
+\end{equation}
+The coefficient of $P^kQ^l$ in $W_{ij}(a)$ is $\binom{D_i}k\binom{B_{ij}}l$, a polynomial in $a_1,\dots,a_d$ of degree at most $k+l$. It is $1$ for
+$k=l=0$, and otherwise its constant term is $0$. The proof rests on the following simple observation:
+\begin{equation}\label{eq:key}
+  \text{on the hyperplane $N=0$ the exponents $D_i$ and $B_{ij}=\tfrac12a_i$ do not depend on $j$.}
+\end{equation}
+If we centered the words with the last letter $j$ at $\mu_j(a)$, both exponents would contain the additional summand $D_j(a)$, and this would
+not be true.
+
+\section{The polynomials}\label{sec:poly}
+
+For a polynomial $h\in\QQ[a_1,\dots,a_d]$ let
+\[
+  (Th)(a)=N\,h(a)-\sum_{j=1}^da_j\,h(a-\ee_j).
+\]
+
+\begin{lemma}\label{lem:T}
+If $h$ is homogeneous of degree $m\ge1$, then $Th-mh$ is a sum of homogeneous polynomials of degrees $1,\dots,m-1$. For every polynomial $R$ with
+$R(0)=0$ there is exactly one polynomial $h$ with $h(0)=0$ and $Th=R$. If $R\neq0$ has the degree $m$, then so has $h$, and the component of degree
+$m$ of $R$ is $m$ times the component of degree $m$ of $h$.
+\end{lemma}
+
+\begin{proof}
+By Taylor's formula $Th=\sum_ja_j(h(a)-h(a-\ee_j))$ is the sum of the polynomials $\frac{(-1)^{k+1}}{k!}\sum_ja_j\,\partial^kh/\partial a_j^k$ for
+$k=1,\dots,m$. The first one is $mh$ by Euler's formula, and the $k$-th one is homogeneous of degree $m-k+1$. This is the first statement. So $T$ maps
+the space of the polynomials of degree at most $m$ without constant term to itself, and it is triangular with respect to the degree, with the numbers
+$1,\dots,m$ on the diagonal. The other statements follow.
+\end{proof}
+
+\begin{proposition}\label{prop:poly}
+There are polynomials $f_1^{r,s},\dots,f_d^{r,s}$ and $h^{r,s}$ in $\QQ[a_1,\dots,a_d]$ for all $r,s\ge0$ such that the power series
+$f_i=\sum_{r,s}f_i^{r,s}P^rQ^s/(r!\,s!)$ satisfy
+\begin{enumerate}
+\item[(i)] $\sum_ja_jf_j^{r,s}(a)=N\,h^{r,s}(a)$,
+\item[(ii)] $N\,f_i(a+\ee_i)=\sum_ja_jW_{ij}(a)f_j(a)$ for all $i$, as an identity between power series in $P$ and $Q$ whose coefficients are
+polynomials,
+\item[(iii)] $f_i^{0,0}=h^{0,0}=1$, and $f_i^{r,s}(\ee_i)=h^{r,s}(0)=0$ if $(r,s)\ne(0,0)$.
+\end{enumerate}
+Moreover $M_i^{r,s}(a)=f_i^{r,s}(a)$ for all vectors $a$ of nonnegative integers with $a_i\ge1$, and $h^{r,s}(a)$ is the mean of
+$\ff{(\inv-\mu(a))}{r}\,\ff{(\maj-\mu(a))}{s}$ on $S(a)$ for all vectors $a$ of nonnegative integers.
+\end{proposition}
+
+\begin{proof}
+We construct the polynomials by induction on $r+s$. For $r+s=0$ we take $f_i^{0,0}=h^{0,0}=1$, and (i) and the coefficient of $P^0Q^0$ in (ii) are clear.
+Now let $r+s\ge1$, and suppose that we have the polynomials for all pairs with a smaller sum. Multiply the coefficient of $P^rQ^s$ on the right side of
+(ii) by $r!\,s!$, and let $g_i$ be the part of it that does not contain the unknown polynomials $f_j^{r,s}$. Thus
+\begin{equation}\label{eq:g}
+  g_i=\sum_{(k,l)\ne(0,0)}\ff rk\,\ff sl\sum_{j=1}^da_j\binom{D_i}k\binom{B_{ij}}l\,f_j^{r-k,s-l},
+\end{equation}
+where $0\le k\le r$ and $0\le l\le s$. On the hyperplane $N=0$ the binomial coefficients do not depend on $j$, by \eqref{eq:key}, and
+$\sum_ja_jf_j^{r-k,s-l}=N\,h^{r-k,s-l}=0$ by (i). So $g_i$ is $0$ on this hyperplane, and hence
+\begin{equation}\label{eq:u}
+  g_i=N\,u_i
+\end{equation}
+with a polynomial $u_i$. Every summand of \eqref{eq:g} contains the factor $a_j$ and a product of binomial coefficients without constant term. So $g_i$ has
+no terms of degree less than $2$, and $u_i(0)=0$. Let
+\[
+  R(a)=\sum_{j=1}^da_j\,u_j(a-\ee_j).
+\]
+Then $R(0)=0$. Let $h^{r,s}$ be the polynomial with $h^{r,s}(0)=0$ and $Th^{r,s}=R$ from Lemma~\ref{lem:T}, and let
+\begin{equation}\label{eq:f}
+  f_i^{r,s}(a)=h^{r,s}(a-\ee_i)+u_i(a-\ee_i)\qquad(i=1,\dots,d).
+\end{equation}
+Now $\sum_ja_jf_j^{r,s}(a)=\sum_ja_jh^{r,s}(a-\ee_j)+R(a)=N\,h^{r,s}(a)-(Th^{r,s})(a)+R(a)=N\,h^{r,s}(a)$, which is (i). Therefore
+\[
+  N\,f_i^{r,s}(a+\ee_i)=N\,h^{r,s}(a)+N\,u_i(a)=\sum_ja_jf_j^{r,s}(a)+g_i(a),
+\]
+and this is the coefficient of $P^rQ^s$ in (ii), multiplied by $r!\,s!$. Finally $f_i^{r,s}(\ee_i)=h^{r,s}(0)+u_i(0)=0$.
+
+We prove $M_i^{r,s}(a)=f_i^{r,s}(a)$ by induction on $N$. If $N=1$, then $a=\ee_i$, and $S(a,i)$ contains only the word $i$. For it $\inv=\maj=\mu(a)=0$, so
+$M_i^{r,s}(a)$ is $1$ for $r=s=0$ and $0$ otherwise, in agreement with (iii). If the equation is true for all vectors with the sum $N\ge1$, then
+\eqref{eq:rec} and (ii) show that it is true for all vectors with the sum $N+1$. The mean over $S(a)$ is $\sum_j(a_j/N)M_j^{r,s}(a)=h^{r,s}(a)$ for $N\ge1$
+by (i). For $N=0$ there is only the empty word, and the last statement follows from (iii).
+\end{proof}
+
+With \eqref{eq:FMM} this shows that the moments in Theorem~\ref{thm:main} are polynomials. For ordinary powers we use that $x^r$ is a linear combination of
+$\ff x0,\dots,\ff xr$ in which $\ff xr$ has the coefficient $1$.
+
+\subsection*{An example}
+Let us compute the covariance. For $(r,s)=(1,0)$ and $(0,1)$ we have $g_i=\sum_ja_jD_i=ND_i$ and
+\begin{equation}\label{eq:sumB}
+  g_i=\sum_ja_jB_{ij}=NR_i-\tfrac12N(N-a_i)=ND_i .
+\end{equation}
+So $u_i=D_i$ in both cases. This does not depend on $a_i$, and therefore $R=\sum_ja_jD_j$, which is $0$ because
+\begin{equation}\label{eq:zero}
+  \sum_ja_jD_j=\tfrac12\sum_{j<k}(a_ja_k-a_ka_j)=0 .
+\end{equation}
+Thus $h^{1,0}=h^{0,1}=0$ and $f_i^{1,0}=f_i^{0,1}=D_i$, as it has to be by \eqref{eq:shift}. For $(r,s)=(1,1)$ we get
+$g_i=\sum_ja_j(D_iD_j+B_{ij}D_j+D_iB_{ij})$, and by \eqref{eq:zero} and \eqref{eq:sumB} this is $N\sum_{j>i}a_jD_j+ND_i^2$. Hence
+$u_i=D_i^2+\sum_{j>i}a_jD_j$. If $a_i$ decreases by $1$, then $D_j$ increases by $\frac12$ for $j>i$. So
+\[
+  R=\sum_ia_iD_i^2+\sum_{i<j}a_ia_j\bigl(D_j+\tfrac12\bigr)=\tfrac14\sum_{i<j}a_ia_j(a_j-a_i)+\tfrac12\sum_{i<j}a_ia_j ,
+\]
+where the last step is explained after \eqref{eq:LR} below. One checks easily that $T$ multiplies the first sum by $3$ and the second one by $2$. This gives
+$h^{1,1}=\frac1{12}\sum_{i<j}a_ia_j(a_j-a_i)+\frac14\sum_{i<j}a_ia_j$, the first formula in \eqref{eq:cov}.
+
+\section{The degree and the terms of highest degree}\label{sec:degree}
+
+We keep the notation of Section~\ref{sec:poly} and write $c^{r,s}$ for the homogeneous component of degree $3(r+s)/2$ of $h^{r,s}$ if $r+s$ is even. If $r$ or
+$s$ is negative, let $c^{r,s}=0$.
+
+\begin{lemma}\label{lem:degree}
+Let $t=r+s$. The polynomials $h^{r,s}$ and $f_i^{r,s}$ have degree at most $3t/2$. If $t$ is even, then $f_i^{r,s}-h^{r,s}$ has degree at most $3t/2-1$. If $t$ is
+odd, then the component of degree $(3t-1)/2$ of $f_i^{r,s}$ is $\eta+D_iq$, where $\eta$ is the component of this degree of $h^{r,s}$ and
+$q=r\,c^{r-1,s}+s\,c^{r,s-1}$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $t$. The case $t=0$ is clear. For $t\ge1$ the summands of \eqref{eq:g} for a pair $(k,l)$ have degree at most
+\begin{equation}\label{eq:deg}
+  1+(k+l)+\tfrac32(t-k-l)=\tfrac32t+1-\tfrac12(k+l).
+\end{equation}
+
+Let $t$ be odd. The summands with $k+l\ge2$ have degree at most $\frac32t$, and since this is not an integer, at most $\frac32t-\frac12$. The summands with
+$k+l=1$ have degree at most $\frac32t+\frac12$. Because $t-1$ is even, the components of degree $\frac32(t-1)$ of $f_j^{r-1,s}$ and $f_j^{r,s-1}$ are $c^{r-1,s}$ and
+$c^{r,s-1}$ for all $j$. So by \eqref{eq:sumB} the component of degree $\frac32t+\frac12$ of $g_i$ is
+\[
+  r\sum_ja_jD_ic^{r-1,s}+s\sum_ja_jB_{ij}c^{r,s-1}=ND_iq .
+\]
+Hence $u_i$ has degree at most $\frac32t-\frac12$, and its component of this degree is $D_iq$. The component of degree $\frac32t+\frac12$ of
+$R=\sum_ja_ju_j(a-\ee_j)$ is $q\sum_ja_jD_j=0$, by \eqref{eq:zero}. So $R$ has degree at most $\frac32t-\frac12$, the same is true for $h^{r,s}$ by
+Lemma~\ref{lem:T}, and \eqref{eq:f} gives the statements about $f_i^{r,s}$.
+
+Let $t$ be even. The summands with $k+l=1$ contain polynomials $f_j^{r-1,s}$ or $f_j^{r,s-1}$ of degree at most $\frac32(t-1)-\frac12=\frac32t-2$. So they have
+degree at most $\frac32t$, and by \eqref{eq:deg} this is true for all summands. Hence $u_i$ has degree at most $\frac32t-1$, $R$ and $h^{r,s}$ have degree at
+most $\frac32t$, and \eqref{eq:f} gives the statements about $f_i^{r,s}$.
+\end{proof}
+
+\begin{proposition}\label{prop:top}
+Let
+\begin{equation}\label{eq:VK}
+  V=\frac1{12}\Bigl(\sum_{j<k}a_ja_k(a_j+a_k)+2\sum_{j<k<l}a_ja_ka_l\Bigr)\qquad\text{and}\qquad K=\frac1{12}\sum_{j<k}a_ja_k(a_k-a_j).
+\end{equation}
+If $r+s$ is even, then
+\begin{equation}\label{eq:top}
+  (r+s)\,c^{r,s}=V\bigl(r(r-1)\,c^{r-2,s}+s(s-1)\,c^{r,s-2}\bigr)+2K\,rs\,c^{r-1,s-1}.
+\end{equation}
+Hence $c^{r,s}(a)=\EE(X^rY^s)$, where $X$ and $Y$ are jointly normal with mean $0$, variances $V(a)$ and covariance $K(a)$.
+\end{proposition}
+
+\begin{proof}
+Let $t=r+s\ge2$ and $m=3t/2$. By Lemma~\ref{lem:T}, $m\,c^{r,s}$ is the component of degree $m$ of $R=\sum_ia_iu_i(a-\ee_i)$. Since $Nu_i=g_i$, the polynomial
+$N\,m\,c^{r,s}$ is the component of degree $m+1$ of $\sum_ia_ig_i$. By \eqref{eq:deg} only the pairs with $k+l\le2$ contribute to it. With Lemma~\ref{lem:degree} we
+get
+\begin{align*}
+  N\,m\,c^{r,s}={}&\sum_{i,j}a_ia_j\Bigl(\tfrac12r(r-1)D_i^2\,c^{r-2,s}+rs\,D_iB_{ij}\,c^{r-1,s-1}+\tfrac12s(s-1)B_{ij}^2\,c^{r,s-2}\Bigr)\\
+  &+\sum_{i,j}a_ia_j\bigl(r\,D_i(\eta+D_jq)+s\,B_{ij}(\eta'+D_jq')\bigr),
+\end{align*}
+where $\eta,q$ and $\eta',q'$ belong to $(r-1,s)$ and $(r,s-1)$. Let $V_0=\sum_ia_iD_i^2$ and $\Lambda=\sum_ia_iL_iD_i$. By \eqref{eq:zero} and \eqref{eq:sumB},
+\[
+  \sum_ia_iD_i=0,\qquad\sum_{i,j}a_ia_jB_{ij}=0,\qquad\sum_{i,j}a_ia_jD_i^2=\sum_{i,j}a_ia_jD_iB_{ij}=NV_0 .
+\]
+The sum $\sum_ia_iB_{ij}$ is $NL_j$ plus a term that does not depend on $j$. So $\sum_{i,j}a_ia_jB_{ij}D_j=N\Lambda$, again by \eqref{eq:zero}. From \eqref{eq:B} we get
+\[
+  \sum_ja_jB_{ij}^2=N^2R_i-N(N-a_i)R_i+\tfrac14N(N-a_i)^2=N\bigl(a_iR_i+\tfrac14(L_i+R_i)^2\bigr).
+\]
+To compute the remaining sums we note that
+\begin{equation}\label{eq:LR}
+  \sum_ia_i^2R_i=\sigma,\qquad\sum_ia_iL_i^2=\sigma+2e,\qquad\sum_ia_iR_i^2=\sigma'+2e,\qquad\sum_ia_iL_iR_i=e,
+\end{equation}
+where $\sigma=\sum_{j<k}a_j^2a_k$, $\sigma'=\sum_{j<k}a_ja_k^2$ and $e=\sum_{j<k<l}a_ja_ka_l$. So $V_0=\frac14(\sigma+\sigma'+2e)$ and
+$\Lambda=-\frac12(\sigma+e)$, and therefore
+\[
+  V_0+\Lambda=\tfrac14(\sigma'-\sigma)\qquad\text{and}\qquad\sum_{i,j}a_ia_jB_{ij}^2=N\bigl(\sigma+\tfrac14(\sigma+\sigma'+6e)\bigr)=N(V_0-2\Lambda).
+\]
+(The first equation was used in the example of Section~\ref{sec:poly}.) We insert all this and $q'=r\,c^{r-1,s-1}+(s-1)\,c^{r,s-2}$, and divide by $N$. The two terms with
+$s(s-1)\Lambda\,c^{r,s-2}$ cancel, and we obtain
+\[
+  \tfrac32(r+s)\,c^{r,s}=\tfrac12V_0\bigl(r(r-1)\,c^{r-2,s}+s(s-1)\,c^{r,s-2}\bigr)+rs\,(V_0+\Lambda)\,c^{r-1,s-1}.
+\]
+Since $V_0=3V$ and $V_0+\Lambda=3K$, this is \eqref{eq:top}.
+
+The generating function $\sum_{r,s}\EE(X^rY^s)x^ry^s/(r!\,s!)$ of the normal moments is $\Phi=\exp(\frac12Vx^2+Kxy+\frac12Vy^2)$. We compare the coefficients in
+$x\,\partial\Phi/\partial x+y\,\partial\Phi/\partial y=(Vx^2+2Kxy+Vy^2)\Phi$ and see that these moments satisfy \eqref{eq:top}, too. For $r=s=0$ both numbers are $1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We know from Section~\ref{sec:poly} that the moments are polynomials. Lemma~\ref{lem:degree} gives the bound for the degree in (b). In \eqref{eq:FMM} the summand with
+$(k,l)$ has degree at most $(r-k)+(s-l)+\frac32(k+l)$. This is at most $\frac32(r+s)$, and it is smaller if $(k,l)\ne(r,s)$. So (a) follows as well, and for even $r+s$ the
+component of degree $\frac32(r+s)$ is $c^{r,s}$ in all cases. If we replace the falling factorials by powers, then only moments with a smaller $r+s$ are added, and the
+same is true.
+
+Let $r+s$ be even and $d\ge2$. For $a=(1,b,0,\dots,0)$ we have $V=b(b+1)/12$ and $K=b(b-1)/12$. For $b\to\infty$ the correlation $K/V$ tends to $1$, and so
+$c^{r,s}(a)/V(a)^{(r+s)/2}$ tends to the moment of order $r+s$ of a normal variable with mean $0$ and variance $1$, which is positive. Hence $c^{r,s}\ne0$.
+\end{proof}
+
+Now we also get Thiel's theorem. Let $m$ be a fixed vector with at least two positive entries and $a=tm$. Then the mean of
+$(\inv-\mu(a))^r(\maj-\mu(a))^s$ on $S(a)$, divided by $V(a)^{(r+s)/2}=t^{3(r+s)/2}\,V(m)^{(r+s)/2}$, converges for $t\to\infty$ to $c^{r,s}(m)/V(m)^{(r+s)/2}$ if $r+s$ is
+even and to $0$ if $r+s$ is odd. (For $(r,s)=(2,0)$ this says that $V(a)$ is the main term of the variance.) These limits are the mixed moments of a pair of normal
+variables with mean $0$, variance $1$ and correlation $K(m)/V(m)$. A normal distribution is
+determined by its moments, so the convergence of the moments implies the convergence of the distributions. The same is true on the sets $S(a,i)$, by (a).
+
+\section{All numbers of letters}\label{sec:quasi}
+
+\begin{proof}[Proof of Proposition~\ref{prop:quasi}]
+We fix $r$ and $s$. For $d\ge0$ let $p_d\in\QQ[a_1,\dots,a_d]$ be the polynomial whose values are the means on the left side of \eqref{eq:quasi}. If $a_k=0$, then the letter $k$
+does not occur in the words of $S(a)$. If we rename the letters $k+1,\dots,d$ and call them $k,\dots,d-1$, the two statistics do not change. So $p_d$ with $a_k=0$ is the
+polynomial $p_{d-1}$ in the other variables. Now let $1\le k_1<\dots<k_l\le d$, and set all variables except $a_{k_1},\dots,a_{k_l}$ to $0$. We see that the coefficient of
+$a_{k_1}^{\alpha_1}\cdots a_{k_l}^{\alpha_l}$ in $p_d$, where all exponents are positive, is equal to the coefficient of $a_1^{\alpha_1}\cdots a_l^{\alpha_l}$ in $p_l$. We call this
+number $c_\alpha$. By Theorem~\ref{thm:main} it is $0$ if $\alpha_1+\dots+\alpha_l>3(r+s)/2$.
+\end{proof}
+
+So one needs only finitely many numbers to know the moment of the order $(r,s)$ for all words. For $(1,1)$ they are $c_{(1,2)}=\frac1{12}$, $c_{(2,1)}=-\frac1{12}$ and
+$c_{(1,1)}=\frac14$, and all other $c_\alpha$ are $0$.
+
+\section{Programs}\label{sec:programs}
+
+Two programs accompany this paper as ancillary files. They are written in Python, need no other packages, use exact arithmetic and run for less than a minute each.
+
+The program \file{verify.py} knows only the definitions. It lists all words with $2$, $3$ and $4$ letters up to the lengths $12$, $9$ and $8$, finds the
+polynomials of Theorem~\ref{thm:main}(a) for $r+s\le4$ from the short words, and checks them for all longer words. It also checks \eqref{eq:means}, \eqref{eq:cov},
+\eqref{eq:last}, both tables, and the moments for permutations of at most $8$ letters.
+
+The program \file{second\_check.py} shares no code with the first one. It carries out the construction of Section~\ref{sec:poly} with exact polynomials, up to $r+s=6$ for two
+letters, $4$ for three letters and $3$ for four letters. It checks Lemma~\ref{lem:degree}, \eqref{eq:top} and the statement on letters that do not occur in
+Section~\ref{sec:quasi}, and compares the values with the moments of all words that contain each of two letters at most $9$ times or each of three letters at most $4$ times.
+
+The second formula in \eqref{eq:cov} and the entries of Table~\ref{tab:two} for $r+s\ge3$ were found with \file{second\_check.py}. No other computation is used in the proofs.
+
+\section{Questions}\label{sec:questions}
+
+Thiel's proof of \cite[Lemma 1]{Thiel} divides the words into finitely many classes according to the letters in at most $4(r+s)$ places. Every class contributes a rational
+function, and only the sum is a polynomial. Is there a combinatorial reason?
+
+Is there a formula for the power series $\sum_{r,s}h^{r,s}P^rQ^s/(r!\,s!)$, or for the coefficients $c_\alpha$? For permutations the joint distribution of the two statistics has a
+product formula due to Roselle, and Swanson \cite{Swanson} derived the theorem of Baxter and Zeilberger from it. Can one do the same for words?
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{BZ}
+A. Baxter and D. Zeilberger, The number of inversions and the major index of permutations are asymptotically joint-independently normal, preprint, second edition, 2011.
+\href{https://arxiv.org/abs/1004.1160}{arXiv:1004.1160}.
+
+\bibitem{CJZ}
+E. R. Canfield, S. Janson, and D. Zeilberger, The Mahonian probability distribution on words is asymptotically normal, \emph{Adv. in Appl. Math.} \textbf{46} (2011), 109-124.
+\href{https://arxiv.org/abs/0908.2089}{arXiv:0908.2089}.
+
+\bibitem{Foata}
+D. Foata, On the Netto inversion number of a sequence, \emph{Proc. Amer. Math. Soc.} \textbf{19} (1968), 236-240.
+\href{https://doi.org/10.1090/S0002-9939-1968-0223256-9}{doi:10.1090/S0002-9939-1968-0223256-9}.
+
+\bibitem{Gessel}
+I. M. Gessel, Multipartite P-partitions and inner products of skew Schur functions, in: \emph{Combinatorics and Algebra}, Contemp. Math. \textbf{34}, Amer. Math. Soc., Providence, RI,
+1984, 289-317. \href{https://doi.org/10.1090/conm/034/777705}{doi:10.1090/conm/034/777705}.
+
+\bibitem{MacMahon}
+P. A. MacMahon, The indices of permutations and the derivation therefrom of functions of a single variable associated with the permutations of any assemblage of objects, \emph{Amer. J.
+Math.} \textbf{35} (1913), 281-322. \href{https://doi.org/10.2307/2370312}{doi:10.2307/2370312}.
+
+\bibitem{MW}
+H. B. Mann and D. R. Whitney, On a test of whether one of two random variables is stochastically larger than the other, \emph{Ann. Math. Statist.} \textbf{18} (1947), 50-60.
+\href{https://doi.org/10.1214/aoms/1177730491}{doi:10.1214/aoms/1177730491}.
+
+\bibitem{Swanson}
+J. P. Swanson, On a theorem of Baxter and Zeilberger via a result of Roselle, \emph{Ann. Comb.} \textbf{26} (2022), 87-95. \href{https://arxiv.org/abs/1902.06724}{arXiv:1902.06724}.
+
+\bibitem{Thiel}
+M. Thiel, The inversion number and the major index are asymptotically jointly normally distributed on words, \emph{Combin. Probab. Comput.} \textbf{25} (2016), 470-483.
+\href{https://arxiv.org/abs/1302.6708}{arXiv:1302.6708}.
+
+\end{thebibliography}
+
+\end{document}
