@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.10730](https://hexagonmath.org/2612.10730).
 
 There are two classical ways to measure how far a word is from alphabetical order. In 2013 M. Thiel noticed on
 the computer that all averages that describe how the two numbers depend on each other seem to be polynomials in the
