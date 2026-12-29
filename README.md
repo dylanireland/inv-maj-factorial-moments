@@ -66,8 +66,7 @@ words, for r+s up to 4. It also tests the formulas and tables of the paper.
     python3 second_check.py
 
 This takes about ten seconds. It shares no code with the first program. It carries out the construction of the proof
-with exact polynomials, and compares the results with the averages for words of up to 18 letters. Both programs run on
-GitHub after every change.
+with exact polynomials, and compares the results with the averages for words of up to 18 letters.
 
 That the statements hold for all words rests on the proofs in the paper, not on the programs.
 
